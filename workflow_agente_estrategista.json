@@ -1,0 +1,173 @@
+{
+  "name": "Agente Estrategista B2A — Workflow n8n",
+  "nodes": [
+    {
+      "id": "webhook-trigger",
+      "name": "🔗 Webhook — Receber DNA",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "estrategia-b2a",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": false
+        }
+      }
+    },
+    {
+      "id": "validate-input",
+      "name": "✅ Validar Payload DNA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300],
+      "parameters": {
+        "jsCode": "// Validar se o payload tem o status correto\nconst body = $json.body || $json;\n\nif (body.system_status !== 'STRATEGY_LOCKED') {\n  throw new Error('Payload inválido: system_status deve ser STRATEGY_LOCKED');\n}\n\nif (!body.dna_snapshot || !body.instructions_for_agents) {\n  throw new Error('Payload incompleto: falta dna_snapshot ou instructions_for_agents');\n}\n\n// Extrair campos\nconst { dna_snapshot, instructions_for_agents } = body;\n\nreturn [{\n  json: {\n    system_status: body.system_status,\n    brand_voice: dna_snapshot.brand_voice,\n    core_angle: dna_snapshot.core_angle,\n    target_pain: dna_snapshot.target_pain,\n    instructions_copywriter: instructions_for_agents.copywriter,\n    instructions_social: instructions_for_agents.social_media,\n    instructions_ads: instructions_for_agents.ads_expert,\n    received_at: new Date().toISOString(),\n  }\n}];"
+      }
+    },
+    {
+      "id": "save-supabase",
+      "name": "💾 Salvar no Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 200],
+      "parameters": {
+        "method": "POST",
+        "url": "https://lggeiqnefkiujraamfcm.supabase.co/rest/v1/brand_dna",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey", "value": "={{ $env.SUPABASE_ANON_KEY }}" },
+            { "name": "Authorization", "value": "=Bearer {{ $env.SUPABASE_ANON_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "Prefer", "value": "return=minimal" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ user_id: 'n8n_' + Date.now(), step_index: 4, raw_responses: {}, validated_dna: { brand_voice: $json.brand_voice, core_angle: $json.core_angle, target_pain: $json.target_pain }, master_briefing: JSON.stringify($json), updated_at: new Date().toISOString() }) }}"
+      }
+    },
+    {
+      "id": "trigger-copywriter",
+      "name": "✍️ Agente Copywriter",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [960, 100],
+      "parameters": {
+        "agentType": "openAiFunctionsAgent",
+        "text": "=Você é o Copywriter Especialista da B2A Engenharia.\n\nDNA DA MARCA (NÃO ALTERAR):\n- Voz: {{ $json.brand_voice }}\n- Ângulo: {{ $json.core_angle }}\n- Dor do Cliente: {{ $json.target_pain }}\n\nSUA INSTRUÇÃO ESPECÍFICA:\n{{ $json.instructions_copywriter }}\n\nCOMBINAÇÃO OBRIGATÓRIA:\n1. Crie 5 ganchos de copy para anúncios (headline + subheadline)\n2. Crie 1 texto completo para landing page (hero section)\n3. Crie 3 CTAs irresistíveis\n4. Todos devem usar o ângulo definido acima\n\nRetorne em JSON: { hooks: [], landing_hero: '', ctas: [] }",
+        "options": {
+          "systemMessage": "Você é um copywriter de alto nível especializado em engenharia e regularização de imóveis. Nunca saia do posicionamento de marca definido."
+        }
+      }
+    },
+    {
+      "id": "trigger-social",
+      "name": "📱 Agente Social Media",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [960, 300],
+      "parameters": {
+        "agentType": "openAiFunctionsAgent",
+        "text": "=Você é o Social Media Manager da B2A Engenharia.\n\nDNA DA MARCA:\n- Voz: {{ $json.brand_voice }}\n- Ângulo: {{ $json.core_angle }}\n- Dor Principal: {{ $json.target_pain }}\n\nSUA INSTRUÇÃO:\n{{ $json.instructions_social }}\n\nPRODUZA:\n1. 7 ideias de posts (1 por dia da semana) com formato e legenda\n2. 3 roteiros de Reels de 30 segundos\n3. 1 série de Stories (5 slides) para capturar leads\n\nRetorne em JSON: { posts_semana: [], reels: [], stories: [] }",
+        "options": {
+          "systemMessage": "Você é especialista em conteúdo para o mercado imobiliário e engenharia. Foque em educação e prova social."
+        }
+      }
+    },
+    {
+      "id": "trigger-ads",
+      "name": "📣 Agente Ads Expert",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [960, 500],
+      "parameters": {
+        "agentType": "openAiFunctionsAgent",
+        "text": "=Você é o Especialista em Tráfego Pago da B2A Engenharia.\n\nDNA DA MARCA:\n- Voz: {{ $json.brand_voice }}\n- Ângulo: {{ $json.core_angle }}\n- Dor do Público: {{ $json.target_pain }}\n\nSUA INSTRUÇÃO:\n{{ $json.instructions_ads }}\n\nCRIE:\n1. Estrutura de campanha Meta Ads (campanha → conjuntos → anúncios)\n2. Segmentação detalhada para 3 públicos\n3. 3 criativos de texto para teste A/B\n4. Orçamento sugerido e estratégia de lance\n\nRetorne em JSON: { estrutura_campanha: {}, publicos: [], criativos: [], orcamento: {} }",
+        "options": {
+          "systemMessage": "Você é especialista em tráfego pago para serviços de engenharia e regularização imobiliária. Priorize campanhas de geração de leads."
+        }
+      }
+    },
+    {
+      "id": "merge-outputs",
+      "name": "🧩 Consolidar Saídas",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [1200, 300],
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "mergeByPosition"
+      }
+    },
+    {
+      "id": "send-email-summary",
+      "name": "📧 Enviar Briefing por E-mail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1440, 300],
+      "parameters": {
+        "sendTo": "contato@b2aengenharia.com.br",
+        "subject": "=🔒 DNA B2A TRAVADO — Estratégia de Marketing Gerada em {{ $now.format('DD/MM/YYYY HH:mm') }}",
+        "message": "=<h2>🧬 DNA da B2A Engenharia Travado com Sucesso</h2>\n\n<h3>📊 Snapshot Estratégico</h3>\n<ul>\n<li><strong>Voz da Marca:</strong> {{ $('validate-input').item.json.brand_voice }}</li>\n<li><strong>Ângulo Central:</strong> {{ $('validate-input').item.json.core_angle }}</li>\n<li><strong>Dor Principal:</strong> {{ $('validate-input').item.json.target_pain }}</li>\n</ul>\n\n<h3>🤖 Instruções Geradas</h3>\n<p><strong>Copywriter:</strong> {{ $('validate-input').item.json.instructions_copywriter }}</p>\n<p><strong>Social Media:</strong> {{ $('validate-input').item.json.instructions_social }}</p>\n<p><strong>Ads Expert:</strong> {{ $('validate-input').item.json.instructions_ads }}</p>\n\n<hr>\n<p><em>Sistema arOS — Agente Estrategista B2A | {{ $now.toISO() }}</em></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "respond-success",
+      "name": "✅ Responder Sucesso",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1680, 300],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"success\": true, \"message\": \"DNA processado e agentes ativados com sucesso\", \"agents_triggered\": [\"copywriter\", \"social_media\", \"ads_expert\"], \"timestamp\": $now.toISO() }",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "🔗 Webhook — Receber DNA": {
+      "main": [[ { "node": "✅ Validar Payload DNA", "type": "main", "index": 0 } ]]
+    },
+    "✅ Validar Payload DNA": {
+      "main": [[
+        { "node": "💾 Salvar no Supabase", "type": "main", "index": 0 },
+        { "node": "✍️ Agente Copywriter", "type": "main", "index": 0 },
+        { "node": "📱 Agente Social Media", "type": "main", "index": 0 },
+        { "node": "📣 Agente Ads Expert", "type": "main", "index": 0 }
+      ]]
+    },
+    "✍️ Agente Copywriter": {
+      "main": [[ { "node": "🧩 Consolidar Saídas", "type": "main", "index": 0 } ]]
+    },
+    "📱 Agente Social Media": {
+      "main": [[ { "node": "🧩 Consolidar Saídas", "type": "main", "index": 1 } ]]
+    },
+    "📣 Agente Ads Expert": {
+      "main": [[ { "node": "🧩 Consolidar Saídas", "type": "main", "index": 2 } ]]
+    },
+    "🧩 Consolidar Saídas": {
+      "main": [[ { "node": "📧 Enviar Briefing por E-mail", "type": "main", "index": 0 } ]]
+    },
+    "📧 Enviar Briefing por E-mail": {
+      "main": [[ { "node": "✅ Responder Sucesso", "type": "main", "index": 0 } ]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "b2a-estrategista-v1"
+  }
+}
