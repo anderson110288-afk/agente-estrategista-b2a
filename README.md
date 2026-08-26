@@ -1,82 +1,21 @@
-# Agente Estrategista B2A — Sistema arOS
+# B2A Marketing
 
-## Contexto do Projeto
+Pipeline oficial automatizado de produção: Workspace Preflight → ingestão → Marketing → Editor → Diretor de Arte → Produtor → HTML/CSS/Playwright → Technical QA → Visual QA → Workspace Postflight → Human Review.
 
-**Missão:** Agente Nível 0 do sistema arOS de marketing da B2A Engenharia.
-**Filosofia:** Zero Prompt™ — extrai o DNA do negócio para que o usuário nunca escreva prompts manuais.
+## Uso normal
 
-## Arquitetura
+1. Anexe fotos ou vídeos.
+2. Escreva: **“Produza conteúdo com estas imagens.”**
+3. Opcionalmente, acrescente `Contexto: ...`.
+4. Aguarde as peças finais.
+5. Responda: **APROVADO**, **REFAZER** ou **REJEITADO**.
 
-```
-app/
-├── page.tsx                 ← Landing page
-├── diagnostico/page.tsx     ← Chat com os 4 Sprints
-├── dna/page.tsx             ← Painel de resultados (DNA travado)
-└── api/dna/save/route.ts   ← API: salvar DNA no Supabase
+Marketing decide se existe necessidade/oportunidade e entrega `MARKETING-DEMAND.md`. O Editor transforma a demanda em comunicação e decide o formato editorial final. Se Marketing retornar `DO_NOT_PRIORITIZE`, o pipeline para antes do Editor.
 
-lib/
-├── types.ts                 ← Tipos TypeScript (BrandDNA, ChatMessage, etc.)
-├── questions.ts             ← Banco de 10 questões dos 4 Sprints
-├── dna-engine.ts            ← Gerador de output e validador de consistência
-└── supabase.ts              ← Cliente Supabase e CRUD
+## Planejamento sem produção
 
-supabase/migrations/
-└── 20260408_brand_dna.sql  ← Migration da tabela brand_dna
+Use, por exemplo: **“Planeje os conteúdos desta semana.”** Não é necessária mídia. O entrypoint executa somente Marketing, produz `MARKETING-PLAN.md` e termina em `PLAN_READY`; Editor, Art Director e Producer não são executados.
 
-workflow_agente_estrategista.json  ← Workflow n8n pronto para importar
-```
+O único entrypoint é `tools/invoke-b2a-content.ps1`. `PRODUCE` termina em `DRAFT_READY_FOR_HUMAN_REVIEW`; `PLAN_ONLY` termina em `PLAN_READY`. Bannerbear, System.Drawing e wrappers anteriores permanecem apenas como histórico/compatibilidade, fora do runtime principal.
 
-## Os 4 Sprints de Descoberta
-
-| Sprint | Tema | Questões |
-|--------|------|----------|
-| 1 | Identidade Profunda | Nicho, Inimigo Comum, Mecanismo Único |
-| 2 | Avatar & Psicologia | Medo Principal, Desejo Profundo, Perfil |
-| 3 | Engenharia de Oferta | Ângulo de Venda, Elemento de Prova |
-| 4 | Canais & Narrativa | Canal Principal, Tom de Voz |
-
-## Regras para o Agente (AGENTS.md)
-
-1. **O agente é o gerente** — nunca deixa o usuário avançar com respostas contraditórias
-2. **Cada sprint termina com confirmação** — "Travar Sprint X? [Sim/Não]"
-3. **3 opções inteligentes** por pergunta (frameworks: StoryBrand, One Thing, Blue Ocean)
-4. **Explicação do porquê** — cada pergunta tem uma justificativa estratégica
-5. **Output final travado** — JSON para o n8n ativar os 3 agentes (Copywriter, Social, Ads)
-
-## Setup
-
-```bash
-# 1. Instalar dependências
-npm install
-
-# 2. Configurar variáveis de ambiente
-cp .env.example .env.local
-# Editar .env.local com suas chaves
-
-# 3. Executar migration no Supabase
-# → Copiar supabase/migrations/20260408_brand_dna.sql
-# → Executar no SQL Editor do Supabase
-
-# 4. Importar workflow no n8n
-# → n8n > Import > workflow_agente_estrategista.json
-
-# 5. Rodar localmente
-npm run dev
-```
-
-## Fluxo n8n
-
-```
-Webhook → Validar DNA → Salvar Supabase
-                     ↓ (paralelo)
-              Agente Copywriter
-              Agente Social Media  → Merge → Email Resumo → Resposta
-              Agente Ads Expert
-```
-
-## Stack
-
-- **Frontend:** Next.js 15 + TypeScript + CSS vanilla
-- **Backend:** Supabase (PostgreSQL + RLS)
-- **Automação:** n8n (workflow pre-configurado)
-- **Deploy:** Vercel
+Arquitetura e isolamento: `PROJECT_ROOT.md` e `docs/WORKSPACE-ARCHITECTURE.md`.

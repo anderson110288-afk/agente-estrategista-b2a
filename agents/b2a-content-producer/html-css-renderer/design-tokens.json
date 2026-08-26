@@ -1,0 +1,9 @@
+{
+  "brand": {"blue":"#0A3D62","graphite":"#1A1A1A","white":"#FFFFFF","gray":"#6B6B6B","gold":"#C5A253"},
+  "typography": {"heading":"Montserrat, Arial, sans-serif","body":"Inter, Arial, sans-serif","scale":{"display":64,"headline":48,"body":28,"caption":18}},
+  "spacing": {"unit":8,"safe":72,"gutter":48},
+  "logo": {"asset":"input/B2A/LOGO_B2A.webp","maxWidth":180},
+  "radii": {"small":8,"medium":16},
+  "stroke": 2,
+  "opacity": {"overlay":0.86}
+}
