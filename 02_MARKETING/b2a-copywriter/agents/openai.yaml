@@ -1,0 +1,4 @@
+interface:
+  display_name: "Copywriter B2A"
+  short_description: "Copys para posts, criativos e anúncios da B2A"
+  default_prompt: "Use $b2a-copywriter para criar uma copy da B2A, com gancho específico, argumento convincente e CTA adequado ao objetivo."
