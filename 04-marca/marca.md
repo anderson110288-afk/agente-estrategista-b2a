@@ -2,7 +2,11 @@
 
 ## Engenharia e Construção
 
-Identidade antiga detalhada em grafite, dourado e azul é referência pendente de validação atual. Não aplicar automaticamente em peça nova sem Anderson confirmar arquivo e paleta vigentes.
+Identidade validada pelas diretrizes de Anderson, vigente:
+
+- Azul `#0A3D62`, grafite `#1A1A1A` e dourado `#C5A253` apenas pontual.
+- Tipografia: Montserrat, Inter e Roboto Mono.
+- Logo oficial, sem alterar sua composição.
 
 ## Engenharia Imobiliária
 

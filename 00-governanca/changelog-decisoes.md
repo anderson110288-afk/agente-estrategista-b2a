@@ -1,5 +1,6 @@
 # Changelog de decisões
 
+- 2026-12-30: identidade da Engenharia validada (azul, grafite, dourado pontual, Montserrat/Inter/Roboto Mono, logo oficial); orçamento inicial gratuito vigente na bio e no Google; no Google, manter regularização de imóveis e Projetos juntos, direcionando busca para Google e site.
 - 2026-12-30: repositório recriado em branch para uso por outros agentes, com responsabilidades Anderson, José e Mestre, sem legado como regra ativa.
 - 2026-12-30: redesign de criativos da Imobiliária aprovado e aplicado às peças restantes da fila.
 - 2026-12-29: campanha Imobiliária autorizada 2x por dia útil, Stories na mesma execução e compartilhamento pré-aprovado nos grupos da rotação.
