@@ -1,12 +1,24 @@
-# B2A_OS
+# Agente Estrategista B2A
 
-Base de referência da B2A Engenharia e Construção, centralizada no GitHub.
+Base de conhecimento operacional da B2A para agentes de IA e pessoas autorizadas. Recriada em 30/12/2026 a partir da operação vigente, substituindo o material antigo e incoerente. Histórico anterior permanece no Git, não como regra ativa.
 
-Comece pelo [guia da B2A_OS](00_GOVERNANCA/README.md) e pelas [decisões aprovadas](00_GOVERNANCA/DECISOES_APROVADAS.md). O [núcleo empresarial](01_NUCLEO_EMPRESARIAL/b2a-engenharia/SKILL.md) estabelece os fatos e os limites da oferta. As skills das demais áreas utilizam essa fonte, sem manter fichas empresariais concorrentes.
+## Como usar
 
-- `02_MARKETING`: estratégia, inteligência de mercado, redação e roteiros.
-- `03_PRODUCAO`: recursos de produção.
-- Arquivos de planejamento na raiz: propostas e materiais de aprovação; observar o status de cada documento.
-- `remodelação`, `90_FONTES_E_RASCUNHOS` e `99_LEGADO`: referências e histórico, que não substituem decisões vigentes.
+1. Leia `00-governanca/regras.md` antes de qualquer ação.
+2. Identifique a frente: Engenharia e Construção ou Engenharia Imobiliária. Nunca misture público, serviço, identidade ou CTA entre elas.
+3. Identifique o agente responsável em `02-agentes/agentes.md`.
+4. Para publicar, siga `03-operacao/publicacao.md`. Fora das regras fixas, aprovação de Anderson é obrigatória.
+5. Registre publicação e resultado no Painel B2A Publicações e atualize este repositório quando uma decisão mudar a operação.
 
-O conteúdo anterior do estrategista permanece preservado na branch `backup-estrategista-2026-12-24`. A origem dos documentos foi preservada; apenas metadados técnicos de transferência ficaram fora do repositório.
+## Estrutura
+
+- `00-governanca/` — autoridade, aprovações, proibições e atualização
+- `01-frentes/` — serviços e posicionamento de cada frente
+- `02-agentes/` — José, Mestre e entrada de novos agentes
+- `03-operacao/` — publicação, crosspost, campanha, grupos, painel e calendário vigente
+- `04-marca/` — identidade separada por frente
+- `05-conteudo/` — narrativa, criativos, vídeo e MCMV
+
+## Princípio
+
+Contexto vira arquivo, decisão vira regra, trabalho vira fila ou agendamento e resultado volta verificado. Métrica principal é conversa qualificada e proposta, não curtida.
