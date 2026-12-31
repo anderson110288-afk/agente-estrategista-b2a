@@ -1,3 +1,3 @@
 # Logo
 
-Logo transparente oficial fica no kit local `b2a-editor-kit/assets/logo-b2a-imobiliaria-transparente.png`. Arquivo binário não sobe pelo conector GitHub usado; Anderson pode enviar pelo site do GitHub nesta pasta. Nunca usar logo em caixa preta.
+Use `logo-b2a-imobiliaria-transparente.svg`: SVG com o PNG transparente original embutido em base64, sem redesenho e sem alteração de pixels (2048x1019, RGBA). É idêntica à original e sobe pelo GitHub como texto. Nunca usar logo em caixa preta; sempre transparente sobre a cena.
