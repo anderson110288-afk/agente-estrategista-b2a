@@ -18,6 +18,8 @@ Base de conhecimento operacional da B2A para agentes de IA e pessoas autorizadas
 - `03-operacao/` — publicação, crosspost, campanha, grupos, painel e calendário vigente
 - `04-marca/` — identidade separada por frente
 - `05-conteudo/` — narrativa, criativos, vídeo e MCMV
+- `06-editor/` — kit do editor: assets, biblioteca visual, template, treino e checklist
+- `07-continuidade/` — skill exportável, prompt de partida, fluxo portátil e banco de casos
 
 ## Princípio
 

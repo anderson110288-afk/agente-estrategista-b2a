@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Template B2A Imobiliária — vídeo vertical</title>
+<style>
+  body{margin:0;background:#111;color:#eee;font-family:Inter,system-ui,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px}
+  canvas{width:min(92vw,405px);aspect-ratio:9/16;background:#180834;border-radius:12px}
+  button{background:#3e148c;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer}
+  button.cta{background:#25d366;color:#062b16}
+  .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  small{color:#aaa;max-width:560px;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="c" width="540" height="960"></canvas>
+<div class="row">
+  <button id="play">Reproduzir</button>
+  <button id="rec" class="cta">Gravar WebM (25s)</button>
+  <button id="cover">Baixar capa do gancho</button>
+</div>
+<small>Template de prévia 540x960 (proporção 1080x1920). Troque o bloco VIDEO no código. Nada publica sem aprovação de Anderson.</small>
+<script>
+// ===== EDITE AQUI: roteiro da peça =====
+const VIDEO = {
+  duracao: 25,
+  ganchoTitulo: "SUA CASA EXISTE.",
+  ganchoApoio: "Na matrícula, é só terreno.",
+  zoomTitulo: "FALTA A AVERBAÇÃO",
+  local: "Ribeirão Preto e região",
+  etapas: ["Levantamento", "Projeto", "Habite-se", "Averbação"],
+  erroTitulo: "NÃO ESPERA O BANCO TRAVAR",
+  finalTitulo: "REGULARIZAÇÃO DE IMÓVEIS",
+  cta: "MANDA NO WHATSAPP",
+  ctaApoio: "seu caso + nº do IPTU • link na bio"
+};
+// ===== fim da edição =====
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const W = 540, H = 960;
+const COR = { fundo:'#180834', claro:'#f5f2ff', roxo:'#3e148c', alerta:'#ff7a00', cta:'#25d366', erro:'#dc2626', apoio:'#5a5a6e', creme:'#ffe0c4', branco:'#ffffff' };
+const logo = new Image(); logo.src = '../assets/logo-b2a-imobiliaria-transparente.png';
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const easeOut=t=>1-Math.pow(1-clamp(t),3);
+const easeBack=t=>{t=clamp(t);return 1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2)};
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+function rr(a,b,w,h,r,fill){x.beginPath();x.roundRect(a,b,w,h,r);x.fillStyle=fill;x.fill()}
+function txt(s,a,b,size,color,align='center',weight=800){x.fillStyle=color;x.font=`${weight} ${size}px Montserrat, Inter, system-ui, Arial, sans-serif`;x.textAlign=align;x.textBaseline='middle';x.fillText(s,a,b)}
+function wrap(s,a,b,size,color,maxw,lh){const words=s.split(' ');let line='',yy=b;for(const w of words){const test=line?line+' '+w:w;x.font=`800 ${size}px Montserrat, Inter, Arial, sans-serif`;if(x.measureText(test).width>maxw&&line){txt(line,a,yy,size,color);line=w;yy+=lh}else line=test}txt(line,a,yy,size,color);return yy}
+function casa(cx,cy,s){x.strokeStyle=COR.branco;x.lineWidth=7*s;x.lineJoin='round';x.beginPath();x.moveTo(cx-90*s,cy);x.lineTo(cx,cy-80*s);x.lineTo(cx+90*s,cy);x.stroke();x.strokeRect(cx-65*s,cy,130*s,95*s);rr(cx-18*s,cy+38*s,36*s,57*s,4,COR.alerta)}
+function documento(cx,cy,s,area){rr(cx-95*s,cy-125*s,190*s,250*s,14,COR.branco);rr(cx-95*s,cy-125*s,190*s,48*s,14,COR.roxo);txt('MATRÍCULA',cx,cy-100*s,22*s,COR.branco);txt('Área construída',cx,cy-38*s,19*s,COR.apoio,'center',600);txt(area,cx,cy+22*s,46*s,COR.erro);txt('consta só o terreno',cx,cy+72*s,17*s,COR.apoio,'center',600)}
+function carimbo(s,cx,cy,cor,scale){x.save();x.translate(cx,cy);x.rotate(-0.1);x.scale(scale,scale);x.strokeStyle=cor;x.lineWidth=5;x.beginPath();x.roundRect(-150,-42,300,84,12);x.stroke();txt(s,0,2,34,cor);x.restore()}
+function faixaCTA(t){const p=easeOut(seg(t,0.3,0.9));x.save();x.globalAlpha=p;rr(36,H-118,468,64,32,COR.cta);txt('CASO + IPTU NO WHATSAPP — LINK NA BIO',W/2,H-85,19,'#062b16');x.restore()}
+function logoCanto(){if(logo.complete&&logo.naturalWidth){const w=118,h=w*logo.naturalHeight/logo.naturalWidth;rr(W-w-22,18,w+12,h+10,10,'rgba(245,242,255,0.94)');x.drawImage(logo,W-w-16,23,w,h)}}
+function cena(t){
+  x.fillStyle=COR.fundo;x.fillRect(0,0,W,H);
+  if(t<5){ // gancho + zoom guiado
+    const zoom=1+0.55*easeOut(seg(t,2,4.2));
+    wrap(VIDEO.ganchoTitulo,W/2,118,47,COR.branco,470,54);
+    txt(VIDEO.ganchoApoio,W/2,196,27,COR.creme,'center',700);
+    const p=easeBack(seg(t,0.15,0.8));x.save();x.translate(W/2,500);x.scale(p,p);casa(-128,-40,1.05);txt('≠',0,-20,58,COR.erro);x.restore();
+    x.save();x.translate(W/2+128,500);x.scale(zoom,zoom);documento(0,0,0.92,'0 m²');x.restore();
+    if(t>3.4)carimbo('DIVERGENTE',W/2,760,COR.erro,easeBack(seg(t,3.4,3.85)));
+    if(t>4.1){txt(VIDEO.zoomTitulo,W/2,845,34,COR.alerta);txt(VIDEO.local,W/2,888,24,COR.branco,'center',700)}
+  } else if(t<16){ // mapa de etapas
+    wrap('O CAMINHO É ESTE',W/2,130,46,COR.branco,470,54);
+    txt(VIDEO.local,W/2,205,25,COR.creme,'center',700);
+    const top=300,gap=128;
+    x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=6;x.beginPath();x.moveTo(105,top);x.lineTo(105,top+gap*3);x.stroke();
+    const prog=easeOut(seg(t,7,14.5));
+    x.strokeStyle=COR.alerta;x.beginPath();x.moveTo(105,top);x.lineTo(105,top+gap*3*prog);x.stroke();
+    VIDEO.etapas.forEach((e,i)=>{
+      const p=easeBack(seg(t,7.4+i*1.9,8.1+i*1.9));if(p<=0)return;
+      const yy=top+i*gap;x.save();x.translate(105,yy);x.scale(p,p);
+      x.beginPath();x.arc(0,0,40,0,7);x.fillStyle=i===3?COR.cta:COR.alerta;x.fill();txt(String(i+1),0,2,34,COR.branco);x.restore();
+      rr(175,yy-46,320,92,20,COR.branco);txt(e,335,yy,31,COR.fundo);
+    });
+  } else if(t<20){ // erro x acerto
+    wrap(VIDEO.erroTitulo,W/2,180,44,COR.branco,470,52);
+    const p=easeBack(seg(t,16.2,16.8));x.save();x.translate(W/2,430);x.scale(p,p);documento(0,0,1.15,'0 m²');x.restore();
+    x.strokeStyle=COR.erro;x.lineWidth=16;x.lineCap='round';x.beginPath();x.moveTo(190,350);x.lineTo(350,510);x.moveTo(350,350);x.lineTo(190,510);x.stroke();
+    if(t>17.8)carimbo('REGULARIZADO',W/2,700,COR.cta,easeBack(seg(t,17.8,18.3)));
+    txt('documento certo antes de anunciar',W/2,800,25,COR.creme,'center',700);
+  } else { // tela final
+    const p=easeOut(seg(t,20,20.7));x.save();x.globalAlpha=p;
+    rr(60,150,420,250,28,COR.claro);
+    if(logo.complete&&logo.naturalWidth){const w=330,h=w*logo.naturalHeight/logo.naturalWidth;x.drawImage(logo,W/2-w/2,275-h/2,w,h)}
+    wrap(VIDEO.finalTitulo,W/2,500,42,COR.branco,470,50);
+    txt(VIDEO.local,W/2,585,27,COR.creme,'center',700);
+    rr(55,660,430,118,59,COR.cta);txt(VIDEO.cta,W/2,705,34,'#062b16');txt(VIDEO.ctaApoio,W/2,748,23,'#062b16','center',700);
+    x.restore();
+  }
+  if(t<20)faixaCTA(t);
+  if(t<20)logoCanto();
+}
+let start=null,raf=null;
+function play(){cancelAnimationFrame(raf);start=performance.now();const step=now=>{const t=(now-start)/1000;if(t<=VIDEO.duracao){cena(t);raf=requestAnimationFrame(step)}else cena(VIDEO.duracao)};raf=requestAnimationFrame(step)}
+document.getElementById('play').onclick=play;
+document.getElementById('cover').onclick=()=>{cena(1.2);const a=document.createElement('a');a.download='capa-gancho.png';a.href=cv.toDataURL('image/png');a.click()};
+document.getElementById('rec').onclick=()=>{
+  const stream=cv.captureStream(30),chunks=[];
+  const rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9',videoBitsPerSecond:8000000});
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{const a=document.createElement('a');a.download='gravacao.webm';a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.click()};
+  rec.start();play();setTimeout(()=>rec.stop(),VIDEO.duracao*1000+300);
+};
+logo.onload=()=>cena(1.2);cena(1.2);
+</script>
+</body>
+</html>

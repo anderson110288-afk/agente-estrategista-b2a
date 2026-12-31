@@ -1,0 +1,13 @@
+:root {
+  --b2a-fundo-escuro: #180834;
+  --b2a-fundo-claro: #f5f2ff;
+  --b2a-roxo: #3e148c;
+  --b2a-alerta: #ff7a00; /* só alerta */
+  --b2a-cta: #25d366; /* só botão WhatsApp / acerto */
+  --b2a-erro: #dc2626;
+  --b2a-apoio: #5a5a6e;
+  --b2a-creme: #ffe0c4;
+  --b2a-fonte-titulo: Montserrat, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --b2a-fonte-apoio: Inter, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --b2a-fonte-numero: "Roboto Mono", ui-monospace, monospace;
+}
